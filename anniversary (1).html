@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Our Weekend — For Clara 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Dancing+Script:wght@600&family=Jost:wght@300;400&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blush: #F7D9D9; --rose: #E8A0A0; --deep: #C0626B;
+    --petal: #FBEEEE; --cream: #FEF9F6; --text: #5A2D32; --soft: #9C5A60;
+  }
+  html, body { height: 100%; font-family: 'Jost', sans-serif; background: var(--cream); color: var(--text); overflow-x: hidden; }
+
+  /* Petals */
+  .petals { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .petal {
+    position: absolute; top: -60px; width: 18px; height: 22px;
+    background: radial-gradient(ellipse at 40% 30%, #f9c6c6, #e89898 70%);
+    border-radius: 50% 50% 50% 0 / 60% 60% 40% 40%;
+    opacity: 0.55; animation: fall linear infinite;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(0) rotate(0deg) translateX(0); opacity: .6; }
+    50%  { transform: translateY(50vh) rotate(180deg) translateX(30px); opacity: .4; }
+    100% { transform: translateY(110vh) rotate(360deg) translateX(-20px); opacity: 0; }
+  }
+
+  /* Screens */
+  .screen {
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 40px 24px; position: relative; z-index: 1;
+    text-align: center; animation: fadeIn .7s ease;
+  }
+  .screen.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Card */
+  .card {
+    background: rgba(255,255,255,.82); backdrop-filter: blur(10px);
+    border: 1.5px solid #f0c4c4; border-radius: 28px; padding: 52px 44px;
+    max-width: 580px; width: 100%;
+    box-shadow: 0 8px 40px rgba(192,98,107,.12), 0 2px 8px rgba(192,98,107,.06);
+  }
+
+  /* Typography */
+  .script { font-family: 'Dancing Script', cursive; color: var(--deep); line-height: 1.2; }
+  .eyebrow { font-size: .72rem; letter-spacing: .22em; text-transform: uppercase; color: var(--rose); margin-bottom: 16px; font-weight: 400; }
+  h1.script { font-size: clamp(2rem, 6vw, 3rem); margin-bottom: 20px; }
+  h2.script { font-size: clamp(1.5rem, 4.5vw, 2.2rem); margin-bottom: 18px; }
+  .body-text { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.05rem, 2.5vw, 1.25rem); font-weight: 300; line-height: 1.75; color: var(--soft); margin-bottom: 36px; }
+  .body-text em { font-style: italic; color: var(--deep); }
+
+  /* Section header inside card */
+  .day-label {
+    font-size: .68rem; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--rose); margin-bottom: 4px; font-weight: 400;
+  }
+
+  /* Divider */
+  .divider { display: flex; align-items: center; gap: 12px; margin: 24px auto; max-width: 200px; color: var(--rose); font-size: .9rem; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--rose); opacity: .5; }
+
+  /* Yes buttons */
+  .yes-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .btn-yes {
+    font-family: 'Dancing Script', cursive; font-size: 1.4rem;
+    background: linear-gradient(135deg, var(--rose), var(--deep));
+    color: #fff; border: none; border-radius: 50px; padding: 14px 40px;
+    cursor: pointer; transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 4px 16px rgba(192,98,107,.3);
+  }
+  .btn-yes:hover { transform: scale(1.06); }
+
+  /* Options grid */
+  .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-top: 8px; }
+  .opt {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 400;
+    background: var(--petal); border: 1.5px solid #f0c4c4; color: var(--deep);
+    border-radius: 16px; padding: 14px 12px; cursor: pointer;
+    transition: background .2s, transform .15s, border-color .2s; line-height: 1.3;
+  }
+  .opt:hover { background: var(--blush); border-color: var(--rose); transform: translateY(-2px); }
+  .opt.selected { background: linear-gradient(135deg, #f0b0b0, var(--deep)); color: #fff; border-color: var(--deep); }
+
+  /* Time buttons */
+  .time-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .btn-time {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.15rem;
+    background: var(--petal); border: 1.5px solid #f0c4c4; color: var(--deep);
+    border-radius: 50px; padding: 12px 28px; cursor: pointer; transition: background .2s, transform .15s;
+  }
+  .btn-time:hover { background: var(--blush); transform: scale(1.04); }
+  .btn-time.selected { background: linear-gradient(135deg, #f0b0b0, var(--deep)); color: #fff; }
+
+  /* Continue */
+  .btn-continue {
+    margin-top: 28px; font-family: 'Dancing Script', cursive; font-size: 1.3rem;
+    background: linear-gradient(135deg, var(--rose), var(--deep));
+    color: #fff; border: none; border-radius: 50px; padding: 14px 44px;
+    cursor: pointer; opacity: 0; pointer-events: none;
+    transition: opacity .3s, transform .2s;
+    box-shadow: 0 4px 16px rgba(192,98,107,.3);
+  }
+  .btn-continue.visible { opacity: 1; pointer-events: all; }
+  .btn-continue:hover { transform: scale(1.05); }
+
+  /* Progress */
+  .progress { font-size: .65rem; letter-spacing: .18em; text-transform: uppercase; color: var(--rose); margin-bottom: 24px; opacity: .7; }
+
+  /* Summary */
+  .summary-section-title {
+    font-family: 'Dancing Script', cursive; font-size: 1.3rem; color: var(--deep);
+    margin: 24px 0 8px; text-align: left;
+  }
+  .summary-rows { text-align: left; margin-bottom: 8px; }
+  .summary-row { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-bottom: 1px solid #f0c4c4; }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+  .summary-label { font-size: .65rem; letter-spacing: .18em; text-transform: uppercase; color: var(--rose); margin-bottom: 3px; }
+  .summary-value { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; color: var(--text); font-weight: 400; }
+
+  /* Share */
+  .btn-share {
+    width: 100%; font-family: 'Dancing Script', cursive; font-size: 1.35rem;
+    background: linear-gradient(135deg, var(--rose), var(--deep));
+    color: #fff; border: none; border-radius: 50px; padding: 16px 32px;
+    cursor: pointer; transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 4px 20px rgba(192,98,107,.35); line-height: 1.4;
+  }
+  .btn-share:hover { transform: scale(1.03); }
+  .share-note { font-size: .78rem; color: var(--rose); margin-top: 10px; font-style: italic; opacity: .8; }
+
+  .sign { font-family: 'Dancing Script', cursive; font-size: 1.8rem; color: var(--deep); margin-top: 16px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--deep); color: #fff; padding: 12px 28px; border-radius: 50px;
+    font-size: .9rem; font-family: 'Cormorant Garamond', serif;
+    box-shadow: 0 4px 20px rgba(0,0,0,.2); transition: transform .4s ease, opacity .4s;
+    opacity: 0; z-index: 999; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  @media (max-width: 500px) { .card { padding: 36px 22px; } .options-grid { grid-template-columns: 1fr 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .petal { animation: none; } .screen { animation: none; } }
+</style>
+</head>
+<body>
+
+<div class="petals" id="petals"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ══════════ S1 — Proposal ══════════ -->
+<div class="screen active" id="s1">
+  <div class="card">
+    <p class="eyebrow">✦ Twenty Years ✦</p>
+    <h1 class="script">My Dearest Clara,</h1>
+    <p class="body-text">
+      Twenty years of marriage, and I still want to sweep you off your feet.
+      Let's make <em>June 13th &amp; 14th</em> our weekend —
+      just the two of us, doing everything you love.
+      Will you let me plan us a little getaway?
+    </p>
+    <div class="divider">🌸</div>
+    <div class="yes-row">
+      <button class="btn-yes" onclick="go('s2')">Yes! 💕</button>
+      <button class="btn-yes" onclick="go('s2')">Yes, of course! 🌸</button>
+    </div>
+    <p style="margin-top:18px; font-size:.78rem; color:var(--rose); font-style:italic; opacity:.7;">(both options lead to the same wonderful place)</p>
+  </div>
+</div>
+
+<!-- ══════════ S2 — Saturday Activity ══════════ -->
+<div class="screen" id="s2">
+  <div class="card">
+    <p class="progress">Saturday Night · Step 1 of 2</p>
+    <p class="eyebrow">🌙 Saturday, June 13th</p>
+    <h2 class="script">After Shabbat, what sounds fun?</h2>
+    <p class="body-text">Once Shabbat ends and the stars are out, <em>what would you like to do together Saturday night?</em></p>
+    <div class="options-grid">
+      <button class="opt" data-group="sat-activity">💃 Dancing</button>
+      <button class="opt" data-group="sat-activity">🎬 Movie</button>
+      <button class="opt" data-group="sat-activity">🏖 Beach Walk</button>
+      <button class="opt" data-group="sat-activity">🎶 Live Music</button>
+      <button class="opt" data-group="sat-activity">💆 Spa Night</button>
+      <button class="opt" data-group="sat-activity">🚤 Boat Ride</button>
+      <button class="opt" data-group="sat-activity">🌿 Nice Walk</button>
+      <button class="opt" data-group="sat-activity">🎳 Bowling</button>
+      <button class="opt" data-group="sat-activity">🍷 Skip to dinner!</button>
+      <button class="opt" data-group="sat-activity">🌟 Whatever you choose!</button>
+    </div>
+    <button class="btn-continue" id="sat-activity-btn" onclick="go('s3')">Next →</button>
+  </div>
+</div>
+
+<!-- ══════════ S3 — Saturday Dinner ══════════ -->
+<div class="screen" id="s3">
+  <div class="card">
+    <p class="progress">Saturday Night · Step 2 of 2</p>
+    <p class="eyebrow">🍷 Saturday Night Dinner</p>
+    <h2 class="script">Where shall we dine Saturday night?</h2>
+    <p class="body-text">The night is young and the table is yours — <em>what are you in the mood for?</em></p>
+    <div class="options-grid">
+      <button class="opt" data-group="sat-dinner">🥙 Israeli</button>
+      <button class="opt" data-group="sat-dinner">🍣 Sushi</button>
+      <button class="opt" data-group="sat-dinner">🥩 Peruvian</button>
+      <button class="opt" data-group="sat-dinner">🥢 Asian</button>
+      <button class="opt" data-group="sat-dinner">🍝 Italian</button>
+      <button class="opt" data-group="sat-dinner">🍔 American</button>
+      <button class="opt" data-group="sat-dinner">🫒 Mediterranean</button>
+      <button class="opt" data-group="sat-dinner">🌮 Mexican</button>
+      <button class="opt" data-group="sat-dinner">🥗 Vegetarian</button>
+      <button class="opt" data-group="sat-dinner">🇫🇷 French</button>
+      <button class="opt" data-group="sat-dinner">🌟 Surprise me!</button>
+    </div>
+    <button class="btn-continue" id="sat-dinner-btn" onclick="go('s4')">Next →</button>
+  </div>
+</div>
+
+<!-- ══════════ S4 — Sunday Time ══════════ -->
+<div class="screen" id="s4">
+  <div class="card">
+    <p class="progress">Sunday · Step 1 of 5</p>
+    <p class="eyebrow">☕ Sunday, June 14th</p>
+    <h2 class="script">Good morning, my love…</h2>
+    <p class="body-text">I know how much you treasure your quiet mornings — the coffee, the stillness, the shower. <em>What time would you like us to head out Sunday?</em></p>
+    <div class="time-row">
+      <button class="btn-time" onclick="pickTime(this, '12 PM')">12 PM</button>
+      <button class="btn-time" onclick="pickTime(this, '1 PM')">1 PM</button>
+      <button class="btn-time" onclick="pickTime(this, '2 PM')">2 PM</button>
+      <button class="btn-time" onclick="pickTime(this, '3 PM')">3 PM</button>
+    </div>
+    <button class="btn-continue" id="time-btn" onclick="go('s5')">Next →</button>
+  </div>
+</div>
+
+<!-- ══════════ S5 — Sunday Lunch ══════════ -->
+<div class="screen" id="s5">
+  <div class="card">
+    <p class="progress">Sunday · Step 2 of 5</p>
+    <p class="eyebrow">🍽 Sunday Lunch</p>
+    <h2 class="script">What are you craving for lunch?</h2>
+    <p class="body-text">Pick what sounds most delicious — no wrong answers here.</p>
+    <div class="options-grid">
+      <button class="opt" data-group="lunch">🥙 Israeli</button>
+      <button class="opt" data-group="lunch">🍣 Sushi</button>
+      <button class="opt" data-group="lunch">🥩 Peruvian</button>
+      <button class="opt" data-group="lunch">🥢 Asian</button>
+      <button class="opt" data-group="lunch">🍝 Italian</button>
+      <button class="opt" data-group="lunch">🍔 American</button>
+      <button class="opt" data-group="lunch">🫒 Mediterranean</button>
+      <button class="opt" data-group="lunch">🌮 Mexican</button>
+      <button class="opt" data-group="lunch">🥗 Vegetarian</button>
+      <button class="opt" data-group="lunch">🇫🇷 French</button>
+      <button class="opt" data-group="lunch">🏠 Cook at home</button>
+      <button class="opt" data-group="lunch">🌟 Surprise me!</button>
+    </div>
+    <button class="btn-continue" id="lunch-btn" onclick="go('s6')">Next →</button>
+  </div>
+</div>
+
+<!-- ══════════ S6 — Sunday Activity ══════════ -->
+<div class="screen" id="s6">
+  <div class="card">
+    <p class="progress">Sunday · Step 3 of 5</p>
+    <p class="eyebrow">✨ Sunday Afternoon</p>
+    <h2 class="script">What sounds fun after lunch?</h2>
+    <p class="body-text">It's a surprise, but <em>your wishes guide the plan.</em> What kind of afternoon speaks to your soul?</p>
+    <div class="options-grid">
+      <button class="opt" data-group="activity">🛍 Bal Harbour</button>
+      <button class="opt" data-group="activity">🎨 Wynwood</button>
+      <button class="opt" data-group="activity">🌆 Downtown</button>
+      <button class="opt" data-group="activity">🎬 Movie</button>
+      <button class="opt" data-group="activity">🖌 Art &amp; Crafts</button>
+      <button class="opt" data-group="activity">🏖 Beach</button>
+      <button class="opt" data-group="activity">🌿 Nice Walk</button>
+      <button class="opt" data-group="activity">💆 Spa Day</button>
+      <button class="opt" data-group="activity">🚤 Boat Ride</button>
+      <button class="opt" data-group="activity">🎶 Live Music</button>
+      <button class="opt" data-group="activity">🍦 Ice Cream Stroll</button>
+      <button class="opt" data-group="activity">🛋 Stay in</button>
+      <button class="opt" data-group="activity">🌟 Whatever you choose!</button>
+    </div>
+    <button class="btn-continue" id="activity-btn" onclick="go('s7')">Next →</button>
+  </div>
+</div>
+
+<!-- ══════════ S7 — Sunday Dinner ══════════ -->
+<div class="screen" id="s7">
+  <div class="card">
+    <p class="progress">Sunday · Step 4 of 5</p>
+    <p class="eyebrow">🍷 Sunday Dinner</p>
+    <h2 class="script">And for Sunday dinner?</h2>
+    <p class="body-text">Perhaps the most <em>crucial</em> question of the weekend. Where shall we end our Sunday evening?</p>
+    <div class="options-grid">
+      <button class="opt" data-group="dinner">🥙 Israeli</button>
+      <button class="opt" data-group="dinner">🍣 Sushi</button>
+      <button class="opt" data-group="dinner">🥩 Peruvian</button>
+      <button class="opt" data-group="dinner">🥢 Asian</button>
+      <button class="opt" data-group="dinner">🍝 Italian</button>
+      <button class="opt" data-group="dinner">🍔 American</button>
+      <button class="opt" data-group="dinner">🫒 Mediterranean</button>
+      <button class="opt" data-group="dinner">🌮 Mexican</button>
+      <button class="opt" data-group="dinner">🥗 Vegetarian</button>
+      <button class="opt" data-group="dinner">🇫🇷 French</button>
+      <button class="opt" data-group="dinner">🏠 Cook at home</button>
+      <button class="opt" data-group="dinner">🌟 Surprise me!</button>
+    </div>
+    <button class="btn-continue" id="dinner-btn" onclick="go('s8')">Next →</button>
+  </div>
+</div>
+
+<!-- ══════════ S8 — Dessert ══════════ -->
+<div class="screen" id="s8">
+  <div class="card">
+    <p class="progress">Sunday · Step 5 of 5</p>
+    <p class="eyebrow">🍰 The Sweetest Part</p>
+    <h2 class="script">And of course… dessert?</h2>
+    <p class="body-text">Because no perfect day is complete without something sweet. <em>What's calling your name?</em></p>
+    <div class="options-grid">
+      <button class="opt" data-group="dessert">🍫 Publix Fudge Ice Cream</button>
+      <button class="opt" data-group="dessert">🍦 Anita's Ice Cream</button>
+      <button class="opt" data-group="dessert">🍷 Wine &amp; Something Sweet</button>
+      <button class="opt" data-group="dessert">🧀 Charcuterie Board</button>
+      <button class="opt" data-group="dessert">🍰 Fancy Cake</button>
+      <button class="opt" data-group="dessert">🍮 Crème Brûlée</button>
+      <button class="opt" data-group="dessert">🥐 French Pastries</button>
+      <button class="opt" data-group="dessert">🍓 Chocolate-Dipped Strawberries</button>
+      <button class="opt" data-group="dessert">☕ Coffee &amp; Dessert Bar</button>
+      <button class="opt" data-group="dessert">🧁 Cupcakes</button>
+      <button class="opt" data-group="dessert">🌟 Surprise me!</button>
+    </div>
+    <button class="btn-continue" id="dessert-btn" onclick="go('s9')">See Our Weekend →</button>
+  </div>
+</div>
+
+<!-- ══════════ S9 — Summary ══════════ -->
+<div class="screen" id="s9">
+  <div class="card">
+    <p class="eyebrow">🌸 Our Perfect Weekend</p>
+    <h2 class="script" style="margin-bottom:6px;">June 13th &amp; 14th</h2>
+    <p style="font-family:'Cormorant Garamond',serif; font-size:1rem; color:var(--soft); margin-bottom:4px; font-style:italic;">You've made some excellent choices, my love…</p>
+
+    <div class="divider">🌙</div>
+    <p class="summary-section-title">Saturday Night</p>
+    <div class="summary-rows">
+      <div class="summary-row">
+        <div class="summary-icon">✨</div>
+        <div>
+          <div class="summary-label">After Shabbat Activity</div>
+          <div class="summary-value" id="sum-sat-activity">—</div>
+        </div>
+      </div>
+      <div class="summary-row">
+        <div class="summary-icon">🍷</div>
+        <div>
+          <div class="summary-label">Dinner</div>
+          <div class="summary-value" id="sum-sat-dinner">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider">☀️</div>
+    <p class="summary-section-title">Sunday</p>
+    <div class="summary-rows">
+      <div class="summary-row">
+        <div class="summary-icon">☕</div>
+        <div>
+          <div class="summary-label">Heading out at</div>
+          <div class="summary-value" id="sum-time">—</div>
+        </div>
+      </div>
+      <div class="summary-row">
+        <div class="summary-icon">🍽</div>
+        <div>
+          <div class="summary-label">Lunch</div>
+          <div class="summary-value" id="sum-lunch">—</div>
+        </div>
+      </div>
+      <div class="summary-row">
+        <div class="summary-icon">✨</div>
+        <div>
+          <div class="summary-label">Afternoon Activity</div>
+          <div class="summary-value" id="sum-activity">—</div>
+        </div>
+      </div>
+      <div class="summary-row">
+        <div class="summary-icon">🍷</div>
+        <div>
+          <div class="summary-label">Dinner</div>
+          <div class="summary-value" id="sum-dinner">—</div>
+        </div>
+      </div>
+      <div class="summary-row">
+        <div class="summary-icon">🍰</div>
+        <div>
+          <div class="summary-label">Dessert</div>
+          <div class="summary-value" id="sum-dessert">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider">💕</div>
+    <p style="font-family:'Cormorant Garamond',serif; font-size:1.05rem; color:var(--soft); line-height:1.75; font-style:italic; margin-bottom: 24px;">
+      Thank you for taking my little survey — can't wait for this magical weekend together.
+      Now leave the rest to me. All you have to do is show up, be yourself, and let me love you
+      the way you deserve. Twenty years down, and I still choose you every single day.
+    </p>
+
+    <button class="btn-share" onclick="shareResults()">💌 Send Danny my choices</button>
+    <p class="share-note" id="share-note">Opens your messages, email, or WhatsApp — your choice!</p>
+
+    <p class="sign" style="margin-top:24px;">All my love, always —<br>Danny 💕</p>
+  </div>
+</div>
+
+<script>
+  /* Petals */
+  const petalContainer = document.getElementById('petals');
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (6 + Math.random() * 10) + 's';
+    p.style.animationDelay = (Math.random() * 12) + 's';
+    p.style.transform = `scale(${.6 + Math.random() * .8}) rotate(${Math.random()*360}deg)`;
+    petalContainer.appendChild(p);
+  }
+
+  /* State */
+  const choices = { 'sat-activity': '', 'sat-dinner': '', time: '', lunch: '', activity: '', dinner: '', dessert: '' };
+
+  /* Navigation */
+  function go(id) {
+    if (id === 's9') buildSummary();
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* Time picker */
+  function pickTime(btn, val) {
+    document.querySelectorAll('.btn-time').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    choices.time = val;
+    document.getElementById('time-btn').classList.add('visible');
+  }
+
+  /* Multi-select options */
+  document.querySelectorAll('.opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const group = btn.dataset.group;
+      btn.classList.toggle('selected');
+      const selected = [...document.querySelectorAll(`.opt[data-group="${group}"].selected`)].map(b => b.textContent.trim());
+      choices[group] = selected.join(', ');
+      const continueBtn = document.getElementById(`${group}-btn`);
+      if (continueBtn) continueBtn.classList.toggle('visible', selected.length > 0);
+    });
+  });
+
+  /* Build summary */
+  function buildSummary() {
+    document.getElementById('sum-sat-activity').textContent = choices['sat-activity'] || '—';
+    document.getElementById('sum-sat-dinner').textContent   = choices['sat-dinner']   || '—';
+    document.getElementById('sum-time').textContent         = choices.time            || '—';
+    document.getElementById('sum-lunch').textContent        = choices.lunch           || '—';
+    document.getElementById('sum-activity').textContent     = choices.activity        || '—';
+    document.getElementById('sum-dinner').textContent       = choices.dinner          || '—';
+    document.getElementById('sum-dessert').textContent      = choices.dessert         || '—';
+  }
+
+  /* Share */
+  function shareResults() {
+    const text =
+`🌸 Clara's Choices — Our Weekend 🌸
+June 13th & 14th
+
+🌙 SATURDAY NIGHT
+✨ After Shabbat: ${choices['sat-activity'] || '—'}
+🍷 Dinner: ${choices['sat-dinner'] || '—'}
+
+☀️ SUNDAY
+☕ Heading out at: ${choices.time || '—'}
+🍽 Lunch: ${choices.lunch || '—'}
+✨ Afternoon: ${choices.activity || '—'}
+🍷 Dinner: ${choices.dinner || '—'}
+🍰 Dessert: ${choices.dessert || '—'}
+
+Can't wait for this magical weekend! 💕
+— Clara`;
+
+    if (navigator.share) {
+      navigator.share({ title: "Clara's Weekend Choices 🌸", text }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('✓ Copied! Paste it in a message to Danny 💕');
+        document.getElementById('share-note').textContent = "Copied to clipboard — paste it into a message to Danny!";
+      }).catch(() => { prompt('Copy this and send to Danny 💕', text); });
+    }
+  }
+
+  /* Toast */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+</script>
+</body>
+</html>
